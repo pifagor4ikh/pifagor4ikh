@@ -101,41 +101,56 @@ def count(n, word):
 
 
 blocks = [
-    '<img align="right" width="104" height="104" src="assets/orb.gif" alt="">',
-    '# mankeyl',
-    'I build Windows apps for gaming and coding. I also contribute to open-source networking software.',
-    '<br clear="right">',
+    '<picture><source media="(prefers-color-scheme: light)" srcset="assets/header-light.gif">'
+    '<img width="100%" src="assets/header-dark.gif" alt="mankeyl"></picture>'
 ]
+rows = []
+graphics = set()
+
+
+def graphic(svg):
+    path = assets / ("chart-" + hashlib.sha256(svg.encode()).hexdigest()[:16] + ".svg")
+    path.write_text(svg, encoding="utf-8")
+    graphics.add(path)
+    return f'<img width="100%" src="{path.as_posix()}" alt="">'
+
+
+def row(label, cells, span=1):
+    head = f'<td width="174" valign="top" rowspan="{span}"><strong>{label}</strong></td>' if label else ""
+    rows.append(f"<tr>{head}{cells}</tr>")
+
+
+row("About", '<td colspan="2">I build Windows apps for gaming and coding.<br>I also contribute to open-source networking software.</td>')
 for i,r in enumerate(repos):
-    if i == 0:
-        blocks.append("## Featured")
-    if i == 2:
-        blocks.append("## Also shipping")
-    stats = " · ".join([esc(r["tech"]), count(r["count"], "commit") + " by me",
-                        count(r["stargazers_count"], "star"), count(r["forks_count"], "fork")])
-    blocks.append(f'<p><strong>{esc(r["title"])}</strong> · <a href="{esc(r["html_url"])}">Repository ↗</a><br>\n'
-                  f'{esc(r["summary"])}<br>\n<sub>{stats}</sub></p>')
+    label = {0:"Featured",2:"Also shipping"}.get(i,"")
+    span = min(2,len(repos)) if i==0 else len(repos)-2 if i==2 else 1
+    stats = " · ".join([count(r["stargazers_count"],"star"),count(r["forks_count"],"fork")])
+    row(label, f'<td width="490"><strong>{esc(r["title"])}</strong> <a href="{esc(r["html_url"])}">↗</a><br>'
+        f'{esc(r["summary"])}</td><td width="180" align="right">{esc(r["tech"])}<br>'
+        f'{count(r["count"],"commit")}<br><sub>{stats}</sub></td>', span)
 
 latest = sorted(releases, reverse=True)[:5]
-if latest:
-    blocks.append("## Latest releases")
-    rows = []
-    for date,title,tag,pre,url in latest:
-        day = datetime.fromisoformat(date[:10]).strftime("%d %b %Y")
-        status = " · pre-release" if pre else ""
-        rows.append(f'<li>{day} · <strong>{esc(title)}</strong> · {esc(tag)}{status} · '
-                    f'<a href="{esc(url)}">Release notes ↗</a></li>')
-    blocks.append("<ul>\n" + "\n".join(rows) + "\n</ul>")
+for i,(date,title,tag,pre,url) in enumerate(latest):
+    day = datetime.fromisoformat(date[:10]).strftime("%d %b %Y")
+    status = " · pre-release" if pre else ""
+    row("Latest releases" if not i else "",
+        f'<td>{esc(title)} &nbsp; <a href="{esc(url)}">{esc(tag)}</a>{status}</td>'
+        f'<td align="right">{day}</td>',len(latest))
+
 
 if languages:
-    blocks.append("## Languages")
-    values = []
+    items = []
     for lang,n in languages.most_common():
         pct = n*100/sum(languages.values())
         value = f"{pct:.1f}%" if pct >= .05 else "&lt;0.1%"
-        values.append(f"<strong>{esc(lang)}</strong> {value}")
-    blocks.append("<p>" + " · ".join(values) + "</p>")
-    blocks.append(f"<sub>Share of code by bytes in my own public repositories ({own}).</sub>")
+        bar = graphic('<svg xmlns="http://www.w3.org/2000/svg" width="300" height="6" viewBox="0 0 300 6">'
+                      '<rect width="300" height="6" fill="#848d97" opacity=".28"/>'
+                      f'<rect width="{max(1,round(pct*3,2))}" height="6" fill="#ff6c24"/></svg>')
+        items.append(f'{bar}<br>{esc(lang)} &nbsp; <strong>{value}</strong>')
+    columns = ["<br>".join(items[i::2]) for i in range(2)]
+    row("Languages", f'<td colspan="2"><table><tr><td width="310" valign="top">{columns[0]}</td>'
+        f'<td width="310" valign="top">{columns[1]}</td></tr></table>'
+        f'<sub>Share of code by bytes in my own public repositories ({own}).</sub></td>')
 
 if commits:
     dates = [datetime.fromisoformat(t.replace("Z","+00:00")) for t in commits.values()]
@@ -144,26 +159,28 @@ if commits:
     weekend = sum(t.weekday() > 4 for t in dates)/len(dates)
     peak,high = hours.most_common(1)[0]
     day,n = days.most_common(1)[0]
-    blocks.extend(["## Activity", f"**{len(dates):,}** commits · **{len(days)}** active days · **{weekend:.0%}** of commits on weekends"])
     bars = []
     for i in range(24):
         h = max(2,round(56*hours[i]/high))
         color = "#ff6c24" if hours[i] else "#808080"
         bars.append(f'<rect x="{i*32}" y="{56-h}" width="27" height="{h}" fill="{color}"/>')
     svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 763 56" width="763" height="56">' + "".join(bars) + "</svg>"
-    path = assets / ("hours-" + hashlib.sha256(svg.encode()).hexdigest()[:16] + ".svg")
-    path.write_text(svg,encoding="utf-8")
-    for old in assets.glob("hours-*.svg"):
-        if old != path:
-            old.unlink()
-    blocks.append(f'<p>Commits by hour from 00:00 to 23:00 UTC · Peak <strong>{peak:02}:00</strong> ({high} commits)<br>\n'
-                  f'<img width="100%" src="{path.as_posix()}" alt="Hourly distribution"></p>')
-    blocks.append(f"Busiest day — **{day:%d %b %Y}** ({count(n,'commit')}).")
-    rows = [f"{i:02}:00   {hours[i]}" for i in range(24)]
-    blocks.append("<details>\n<summary>Hourly counts (UTC)</summary>\n<pre>" +
-                  "\n".join("      ".join(rows[i::8]) for i in range(8)) + "</pre>\n</details>")
-    blocks.append(f"<sub>@{USER} · Default branches of the {len(repos)} projects above</sub>")
+    chart = graphic(svg)
+    row("Activity", f'<td colspan="2"><strong>{len(dates):,}</strong> commits &nbsp; · &nbsp; '
+        f'<strong>{len(days)}</strong> active days &nbsp; · &nbsp; <strong>{weekend:.0%}</strong> on weekends<br><br>'
+        f'Commits by hour · UTC &nbsp; · &nbsp; Peak <strong>{peak:02}:00</strong> ({high} commits)<br>{chart}'
+        f'<br>Busiest day — {day:%d %b %Y} ({count(n,"commit")}).<br>'
+        f'<sub>@{USER} · Default branches of the {len(repos)} projects above</sub></td>')
 
-blocks.extend(["---", '<p><a href="https://t.me/mankeyl">Telegram @mankeyl</a> · Discord <strong>mankeyl</strong></p>'])
+
+blocks.append("<table>\n"+"\n".join(rows)+"\n</table>")
+blocks.append('<p align="center"><a href="https://t.me/mankeyl">Telegram @mankeyl</a> &nbsp; · &nbsp; Discord <strong>mankeyl</strong></p>')
+if commits:
+    lines = [f"{i:02}:00   {hours[i]}" for i in range(24)]
+    blocks.append("<details>\n<summary>Hourly counts (UTC)</summary>\n<pre>" +
+                  "\n".join("      ".join(lines[i::8]) for i in range(8)) + "</pre>\n</details>")
+for old in assets.glob("chart-*.svg"):
+    if old not in graphics:
+        old.unlink()
 Path("README.md").write_text("\n\n".join(blocks)+"\n",encoding="utf-8",newline="\n")
 print(len(repos),"projects,",len(commits),"commits,",len(latest),"recent releases")

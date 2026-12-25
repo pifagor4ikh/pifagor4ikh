@@ -1,51 +1,20 @@
-<img align="right" width="104" height="104" src="assets/orb.gif" alt="">
+<picture><source media="(prefers-color-scheme: light)" srcset="assets/header-light.gif"><img width="100%" src="assets/header-dark.gif" alt="mankeyl"></picture>
 
-# mankeyl
+<table>
+<tr><td width="174" valign="top" rowspan="1"><strong>About</strong></td><td colspan="2">I build Windows apps for gaming and coding.<br>I also contribute to open-source networking software.</td></tr>
+<tr><td width="174" valign="top" rowspan="2"><strong>Featured</strong></td><td width="490"><strong>BYDLO</strong> <a href="https://github.com/endercodezz/BYDLO">↗</a><br>I contribute to this multi-protocol VPN client.</td><td width="180" align="right">Rust<br>229 commits<br><sub>48 stars · 4 forks</sub></td></tr>
+<tr><td width="490"><strong>CLAUDE-BRAINROT</strong> <a href="https://github.com/pifagor4ikh/CLAUDE-BRAINROT">↗</a><br>Loop videos next to Claude Code or Codex on Windows.</td><td width="180" align="right">Electron<br>10 commits<br><sub>2 stars · 0 forks</sub></td></tr>
+<tr><td width="174" valign="top" rowspan="1"><strong>Also shipping</strong></td><td width="490"><strong>Tarkov Flea Market</strong> <a href="https://github.com/pifagor4ikh/tarkov-flea-market-reselling">↗</a><br>Compare crafting and resale profits in Escape from Tarkov.</td><td width="180" align="right">Node.js<br>5 commits<br><sub>2 stars · 0 forks</sub></td></tr>
+<tr><td width="174" valign="top" rowspan="5"><strong>Latest releases</strong></td><td>Tarkov Flea Market &nbsp; <a href="https://github.com/pifagor4ikh/tarkov-flea-market-reselling/releases/tag/v0.5.0">v0.5.0</a> · pre-release</td><td align="right">13 Dec 2026</td></tr>
+<tr><td>BYDLO &nbsp; <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.4">v0.4.4</a></td><td align="right">22 Nov 2026</td></tr>
+<tr><td>BYDLO &nbsp; <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.3">v0.4.3</a></td><td align="right">11 Nov 2026</td></tr>
+<tr><td>BYDLO &nbsp; <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.2">v0.4.2</a></td><td align="right">07 Nov 2026</td></tr>
+<tr><td>BYDLO &nbsp; <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.1">v0.4.1</a></td><td align="right">06 Nov 2026</td></tr>
+<tr><td width="174" valign="top" rowspan="1"><strong>Languages</strong></td><td colspan="2"><table><tr><td width="310" valign="top"><img width="100%" src="assets/chart-47f67a495e811567.svg" alt=""><br>JavaScript &nbsp; <strong>67.3%</strong><br><img width="100%" src="assets/chart-eb0a33c0769b503f.svg" alt=""><br>TypeScript &nbsp; <strong>8.5%</strong><br><img width="100%" src="assets/chart-7c23cfb0fe90cec0.svg" alt=""><br>C# &nbsp; <strong>4.1%</strong><br><img width="100%" src="assets/chart-d3ec4c7533eb41a1.svg" alt=""><br>Python &nbsp; <strong>2.1%</strong></td><td width="310" valign="top"><img width="100%" src="assets/chart-fed24b0d6bd18f97.svg" alt=""><br>CSS &nbsp; <strong>8.6%</strong><br><img width="100%" src="assets/chart-a92796a8943ba9bc.svg" alt=""><br>HTML &nbsp; <strong>5.8%</strong><br><img width="100%" src="assets/chart-a10c145e211e8677.svg" alt=""><br>PowerShell &nbsp; <strong>3.4%</strong><br><img width="100%" src="assets/chart-d0cc9b719dd4df59.svg" alt=""><br>Batchfile &nbsp; <strong>0.2%</strong></td></tr></table><sub>Share of code by bytes in my own public repositories (2).</sub></td></tr>
+<tr><td width="174" valign="top" rowspan="1"><strong>Activity</strong></td><td colspan="2"><strong>244</strong> commits &nbsp; · &nbsp; <strong>11</strong> active days &nbsp; · &nbsp; <strong>25%</strong> on weekends<br><br>Commits by hour · UTC &nbsp; · &nbsp; Peak <strong>18:00</strong> (40 commits)<br><img width="100%" src="assets/chart-6cfc94b0ccaf52d8.svg" alt=""><br>Busiest day — 03 Nov 2026 (95 commits).<br><sub>@pifagor4ikh · Default branches of the 3 projects above</sub></td></tr>
+</table>
 
-I build Windows apps for gaming and coding. I also contribute to open-source networking software.
-
-<br clear="right">
-
-## Featured
-
-<p><strong>BYDLO</strong> · <a href="https://github.com/endercodezz/BYDLO">Repository ↗</a><br>
-I contribute to this multi-protocol VPN client.<br>
-<sub>Rust · 229 commits by me · 48 stars · 4 forks</sub></p>
-
-<p><strong>CLAUDE-BRAINROT</strong> · <a href="https://github.com/pifagor4ikh/CLAUDE-BRAINROT">Repository ↗</a><br>
-Loop videos next to Claude Code or Codex on Windows.<br>
-<sub>Electron · 10 commits by me · 2 stars · 0 forks</sub></p>
-
-## Also shipping
-
-<p><strong>Tarkov Flea Market</strong> · <a href="https://github.com/pifagor4ikh/tarkov-flea-market-reselling">Repository ↗</a><br>
-Compare crafting and resale profits in Escape from Tarkov.<br>
-<sub>Node.js · 5 commits by me · 2 stars · 0 forks</sub></p>
-
-## Latest releases
-
-<ul>
-<li>13 Dec 2026 · <strong>Tarkov Flea Market</strong> · v0.5.0 · pre-release · <a href="https://github.com/pifagor4ikh/tarkov-flea-market-reselling/releases/tag/v0.5.0">Release notes ↗</a></li>
-<li>22 Nov 2026 · <strong>BYDLO</strong> · v0.4.4 · <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.4">Release notes ↗</a></li>
-<li>11 Nov 2026 · <strong>BYDLO</strong> · v0.4.3 · <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.3">Release notes ↗</a></li>
-<li>07 Nov 2026 · <strong>BYDLO</strong> · v0.4.2 · <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.2">Release notes ↗</a></li>
-<li>06 Nov 2026 · <strong>BYDLO</strong> · v0.4.1 · <a href="https://github.com/endercodezz/BYDLO/releases/tag/v0.4.1">Release notes ↗</a></li>
-</ul>
-
-## Languages
-
-<p><strong>JavaScript</strong> 67.3% · <strong>CSS</strong> 8.6% · <strong>TypeScript</strong> 8.5% · <strong>HTML</strong> 5.8% · <strong>C#</strong> 4.1% · <strong>PowerShell</strong> 3.4% · <strong>Python</strong> 2.1% · <strong>Batchfile</strong> 0.2%</p>
-
-<sub>Share of code by bytes in my own public repositories (2).</sub>
-
-## Activity
-
-**244** commits · **11** active days · **25%** of commits on weekends
-
-<p>Commits by hour from 00:00 to 23:00 UTC · Peak <strong>18:00</strong> (40 commits)<br>
-<img width="100%" src="assets/hours-6cfc94b0ccaf52d8.svg" alt="Hourly distribution"></p>
-
-Busiest day — **03 Nov 2026** (95 commits).
+<p align="center"><a href="https://t.me/mankeyl">Telegram @mankeyl</a> &nbsp; · &nbsp; Discord <strong>mankeyl</strong></p>
 
 <details>
 <summary>Hourly counts (UTC)</summary>
@@ -58,9 +27,3 @@ Busiest day — **03 Nov 2026** (95 commits).
 06:00   4      14:00   15      22:00   29
 07:00   4      15:00   1      23:00   21</pre>
 </details>
-
-<sub>@pifagor4ikh · Default branches of the 3 projects above</sub>
-
----
-
-<p><a href="https://t.me/mankeyl">Telegram @mankeyl</a> · Discord <strong>mankeyl</strong></p>
