@@ -121,7 +121,6 @@ def row(label, cells, span=1):
     rows.append(f"<tr>{head}{cells}</tr>")
 
 
-row("About", '<td colspan="2">I build Windows apps for gaming and coding.<br>I also contribute to open-source networking software.</td>')
 for i,r in enumerate(repos):
     label = {0:"Featured",2:"Also shipping"}.get(i,"")
     span = min(2,len(repos)) if i==0 else len(repos)-2 if i==2 else 1
