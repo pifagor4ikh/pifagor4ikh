@@ -93,9 +93,16 @@ assets = Path("assets")
 assets.mkdir(exist_ok=True)
 files = {}
 orange, white, grey = "#ff6c24", "#f5f5f5", "#c5c5c5"
-blocks = ['<img width="100%" src="assets/header.gif" alt="mankeyl">']
 plain = []
 esc = lambda s: html.escape(str(s), quote=True)
+
+
+def picture(dark, light, alt):
+    return ('<picture><source media="(prefers-color-scheme: light)" '
+            f'srcset="{light}"><img width="100%" src="{dark}" alt="{esc(alt)}"></picture>')
+
+
+blocks = [picture("assets/header-dark.gif", "assets/header-light.gif", "mankeyl")]
 
 
 def line(x,y,value,size=17,color=white,bold=False,end=False):
@@ -114,9 +121,18 @@ def add(label, height, body, alt, url=None, last=True):
            f'height="{height}" viewBox="0 0 864 {height}" font-family="Arial, Liberation Sans, sans-serif">'
            + rect(0,0,864,height,"black") + line(32,31,label,17,grey)
            + body + (rect(32,height-1,800,1,"#666") if last else rect(224,height-1,608,1,"#383838")) + "</svg>")
-    path = assets / (hashlib.sha256(svg.encode()).hexdigest()[:16] + ".svg")
-    files[path] = svg
-    image = f'<img width="100%" src="{path.as_posix()}" alt="{esc(alt)}">'
+    paths = []
+    for palette in [
+        {"black":"#0d1117",white:"#f0f6fc",grey:"#c9d1d9","#666":"#484f58","#383838":"#30363d","#333":"#30363d","#444":"#484f58"},
+        {"black":"#ffffff",white:"#1f2328",grey:"#424a53",orange:"#b63b00","#666":"#afb8c1","#383838":"#d1d9e0","#333":"#d1d9e0","#444":"#afb8c1"},
+    ]:
+        themed = svg
+        for color, replacement in palette.items():
+            themed = themed.replace(f'fill="{color}"', f'fill="{replacement}"')
+        path = assets / (hashlib.sha256(themed.encode()).hexdigest()[:16] + ".svg")
+        files[path] = themed
+        paths.append(path.as_posix())
+    image = picture(*paths, alt)
     blocks.append(f'<a href="{esc(url)}">{image}</a>' if url else image)
     if label:
         plain.append(f"<h3>{esc(label)}</h3>")
