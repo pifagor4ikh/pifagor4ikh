@@ -3,7 +3,6 @@ import html
 import json
 import os
 import subprocess
-import textwrap
 from collections import Counter
 from datetime import datetime
 from pathlib import Path
@@ -91,123 +90,80 @@ def rank(r):
 repos.sort(key=rank, reverse=True)
 assets = Path("assets")
 assets.mkdir(exist_ok=True)
-files = {}
-orange, white, grey = "#ff6c24", "#f5f5f5", "#c5c5c5"
-plain = []
-esc = lambda s: html.escape(str(s), quote=True)
 
 
-def picture(dark, light, alt):
-    return ('<picture><source media="(prefers-color-scheme: light)" '
-            f'srcset="{light}"><img width="100%" src="{dark}" alt="{esc(alt)}"></picture>')
+def esc(value):
+    return html.escape(str(value), quote=True)
 
 
-blocks = [picture("assets/header-dark.gif", "assets/header-light.gif", "mankeyl")]
+def count(n, word):
+    return f"{n:,} {word}" + ("" if n == 1 else "s")
 
 
-def line(x,y,value,size=17,color=white,bold=False,end=False):
-    weight = 700 if bold else 400
-    anchor = "end" if end else "start"
-    return (f'<text x="{x}" y="{y}" text-anchor="{anchor}" font-size="{size}" '
-            f'font-weight="{weight}" fill="{color}">{esc(value)}</text>')
-
-
-def rect(x,y,w,h,fill):
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"/>'
-
-
-def add(label, height, body, alt, url=None, last=True):
-    svg = ('<svg xmlns="http://www.w3.org/2000/svg" width="864" '
-           f'height="{height}" viewBox="0 0 864 {height}" font-family="Arial, Liberation Sans, sans-serif">'
-           + rect(0,0,864,height,"black") + line(32,31,label,17,grey)
-           + body + (rect(32,height-1,800,1,"#666") if last else rect(224,height-1,608,1,"#383838")) + "</svg>")
-    paths = []
-    for palette in [
-        {"black":"#0d1117",white:"#f0f6fc",grey:"#c9d1d9","#666":"#484f58","#383838":"#30363d","#333":"#30363d","#444":"#484f58"},
-        {"black":"#ffffff",white:"#1f2328",grey:"#424a53",orange:"#b63b00","#666":"#afb8c1","#383838":"#d1d9e0","#333":"#d1d9e0","#444":"#afb8c1"},
-    ]:
-        themed = svg
-        for color, replacement in palette.items():
-            themed = themed.replace(f'fill="{color}"', f'fill="{replacement}"')
-        path = assets / (hashlib.sha256(themed.encode()).hexdigest()[:16] + ".svg")
-        files[path] = themed
-        paths.append(path.as_posix())
-    image = picture(*paths, alt)
-    blocks.append(f'<a href="{esc(url)}">{image}</a>' if url else image)
-    if label:
-        plain.append(f"<h3>{esc(label)}</h3>")
-    text = esc(alt)
-    plain.append(f'<p><a href="{esc(url)}">{text}</a></p>' if url else f"<p>{text}</p>")
-
-
-bio = ["I build Windows apps for gaming and coding.", "I also contribute to open-source networking software."]
-add("About",76,line(224,31,bio[0])+line(224,55,bio[1])," ".join(bio))
+blocks = [
+    '<img align="right" width="104" height="104" src="assets/orb.gif" alt="">',
+    '# mankeyl',
+    'I build Windows apps for gaming and coding. I also contribute to open-source networking software.',
+    '<br clear="right">',
+]
 for i,r in enumerate(repos):
-    title,tech = r["title"],r["tech"]
-    info = f'{r["count"]} commits'
-    counts = f'{r["stargazers_count"]} stars / {r["forks_count"]} forks'
-    desc = textwrap.wrap(r["summary"],width=49,max_lines=3,placeholder="…") or [""]
-    body = line(224,31,textwrap.shorten(title,36,placeholder="…") if " " in title else title[:34],20,white,True)
-    body += line(832,31,tech[:18],15,grey,end=True)+line(832,55,info,15,orange,end=True)
-    body += line(832,77,counts,14,grey,end=True)
-    for j,s in enumerate(desc):
-        body += line(224,55+22*j,s,16,grey)
-    add({0:"Featured",2:"Also shipping"}.get(i,""),98+22*max(0,len(desc)-2),body,
-        f'{title} — {r["summary"]} {tech} · {r["count"]} of my commits · {counts}',
-        r["html_url"], i in (1,len(repos)-1))
+    if i == 0:
+        blocks.append("## Featured")
+    if i == 2:
+        blocks.append("## Also shipping")
+    stats = " · ".join([esc(r["tech"]), count(r["count"], "commit") + " by me",
+                        count(r["stargazers_count"], "star"), count(r["forks_count"], "fork")])
+    blocks.append(f'<p><strong>{esc(r["title"])}</strong> · <a href="{esc(r["html_url"])}">Repository ↗</a><br>\n'
+                  f'{esc(r["summary"])}<br>\n<sub>{stats}</sub></p>')
 
-latest = sorted(releases,reverse=True)[:5]
-for i,(date,title,tag,pre,url) in enumerate(latest):
-    version = tag[:19] + (" · pre-release" if pre else "")
-    day = datetime.fromisoformat(date[:10]).strftime("%d %b %Y")
-    body = line(224,31,title[:25])+line(496,31,version,14,orange)+line(832,31,day,15,grey,end=True)
-    add("Latest releases" if not i else "",50,body,f"{title} · {version} · {day}",url,i==len(latest)-1)
+latest = sorted(releases, reverse=True)[:5]
+if latest:
+    blocks.append("## Latest releases")
+    rows = []
+    for date,title,tag,pre,url in latest:
+        day = datetime.fromisoformat(date[:10]).strftime("%d %b %Y")
+        status = " · pre-release" if pre else ""
+        rows.append(f'<li>{day} · <strong>{esc(title)}</strong> · {esc(tag)}{status} · '
+                    f'<a href="{esc(url)}">Release notes ↗</a></li>')
+    blocks.append("<ul>\n" + "\n".join(rows) + "\n</ul>")
 
 if languages:
-    items = languages.most_common()
-    if len(items)>10:
-        items = items[:9]+[("Other",sum(n for _,n in items[9:]))]
-    body, values = "", []
-    for i,(lang,n) in enumerate(items):
+    blocks.append("## Languages")
+    values = []
+    for lang,n in languages.most_common():
         pct = n*100/sum(languages.values())
-        x,y = 224+320*(i%2),31+40*(i//2)
-        value = f"{pct:.1f}%" if pct>=.05 else "<0.1%"
-        body += line(x,y,lang,16)+line(x+288,y,value,15,orange,end=True)
-        body += rect(x,y+7,288,3,"#333")+rect(x,y+7,round(2.88*pct,2),3,orange)
-        values.append(f"{lang} {value}")
-    note = f"Share of code by bytes in my own public repositories ({own})."
-    h = 40*((len(items)+1)//2)+56
-    add("Languages",h,body+line(224,h-20,note,14,grey),note+" "+", ".join(values))
+        value = f"{pct:.1f}%" if pct >= .05 else "&lt;0.1%"
+        values.append(f"<strong>{esc(lang)}</strong> {value}")
+    blocks.append("<p>" + " · ".join(values) + "</p>")
+    blocks.append(f"<sub>Share of code by bytes in my own public repositories ({own}).</sub>")
 
 if commits:
     dates = [datetime.fromisoformat(t.replace("Z","+00:00")) for t in commits.values()]
     days = Counter(t.date() for t in dates)
     hours = Counter(t.hour for t in dates)
-    stats = [(len(dates),"My commits"),(len(days),"Active days"),
-             (f"{sum(t.weekday()>4 for t in dates)/len(dates):.0%}","On weekends")]
-    body = ""
-    for i,(v,k) in enumerate(stats):
-        x=224+204*i
-        body += line(x,44,v,32,white,True)+line(x,68,k,15,grey)
+    weekend = sum(t.weekday() > 4 for t in dates)/len(dates)
     peak,high = hours.most_common(1)[0]
     day,n = days.most_common(1)[0]
-    body += line(224,102,"Commits by hour · UTC",15,grey)+line(832,102,f"Peak {peak:02}:00",15,grey,end=True)
+    blocks.extend(["## Activity", f"**{len(dates):,}** commits · **{len(days)}** active days · **{weekend:.0%}** of commits on weekends"])
+    bars = []
     for i in range(24):
-        h = max(2,round(64*hours[i]/high))
-        body += rect(224+i*25,178-h,21,h,orange if hours[i] else "#444")
-    for i in range(0,25,6):
-        body += line(224+i*25-(10 if i==24 else 0),198,f"{i:02}",13,grey)
-    best = f"Busiest day: {day:%d %b %Y} ({n} commits)."
-    note = f"@{USER} · Default branches of the {len(repos)} projects above"
-    body += line(224,229,best,16)+line(224,254,note,14,grey)
-    add("Activity",274,body,", ".join(f"{v} {k}" for v,k in stats)+f". Peak {peak:02}:00 UTC. "+best+" "+note)
+        h = max(2,round(56*hours[i]/high))
+        color = "#ff6c24" if hours[i] else "#808080"
+        bars.append(f'<rect x="{i*32}" y="{56-h}" width="27" height="{h}" fill="{color}"/>')
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 763 56" width="763" height="56">' + "".join(bars) + "</svg>"
+    path = assets / ("hours-" + hashlib.sha256(svg.encode()).hexdigest()[:16] + ".svg")
+    path.write_text(svg,encoding="utf-8")
+    for old in assets.glob("hours-*.svg"):
+        if old != path:
+            old.unlink()
+    blocks.append(f'<p>Commits by hour from 00:00 to 23:00 UTC · Peak <strong>{peak:02}:00</strong> ({high} commits)<br>\n'
+                  f'<img width="100%" src="{path.as_posix()}" alt="Hourly distribution"></p>')
+    blocks.append(f"Busiest day — **{day:%d %b %Y}** ({count(n,'commit')}).")
+    rows = [f"{i:02}:00   {hours[i]}" for i in range(24)]
+    blocks.append("<details>\n<summary>Hourly counts (UTC)</summary>\n<pre>" +
+                  "\n".join("      ".join(rows[i::8]) for i in range(8)) + "</pre>\n</details>")
+    blocks.append(f"<sub>@{USER} · Default branches of the {len(repos)} projects above</sub>")
 
-contacts = '<p align="center"><a href="https://t.me/mankeyl">Telegram @mankeyl</a> &nbsp; · &nbsp; Discord <b>mankeyl</b></p>'
-readme = "<p>\n"+"<br>\n".join(blocks)+"\n</p>\n\n"+contacts+"\n\n<details>\n<summary>Text version</summary>\n"+"\n".join(plain)+"\n</details>\n"
-for path,svg in files.items():
-    path.write_text(svg,encoding="utf-8",newline="\n")
-for path in assets.glob("*.svg"):
-    if path not in files and len(path.stem)==16 and all(c in "0123456789abcdef" for c in path.stem):
-        path.unlink()
-Path("README.md").write_text(readme,encoding="utf-8",newline="\n")
+blocks.extend(["---", '<p><a href="https://t.me/mankeyl">Telegram @mankeyl</a> · Discord <strong>mankeyl</strong></p>'])
+Path("README.md").write_text("\n\n".join(blocks)+"\n",encoding="utf-8",newline="\n")
 print(len(repos),"projects,",len(commits),"commits,",len(latest),"recent releases")
