@@ -7,6 +7,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 from urllib.error import HTTPError
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 USER = "pifagor4ikh"
@@ -124,17 +125,23 @@ row("About", '<td colspan="2">I build Windows apps for gaming and coding.<br>I a
 for i,r in enumerate(repos):
     label = {0:"Featured",2:"Also shipping"}.get(i,"")
     span = min(2,len(repos)) if i==0 else len(repos)-2 if i==2 else 1
-    stats = " · ".join([count(r["stargazers_count"],"star"),count(r["forks_count"],"fork")])
-    row(label, f'<td width="490"><strong>{esc(r["title"])}</strong> <a href="{esc(r["html_url"])}">↗</a><br>'
+    url = esc(r["html_url"])
+    branch = quote(r["default_branch"], safe="")
+    history = f"{url}/commits/{branch}/?author={USER}"
+    stars = f'<a href="{url}/stargazers">{count(r["stargazers_count"],"star")}</a>'
+    forks = f'<a href="{url}/forks">{count(r["forks_count"],"fork")}</a>'
+    row(label, f'<td width="490"><strong><a href="{url}">{esc(r["title"])}</a></strong><br>'
         f'{esc(r["summary"])}</td><td width="180" align="right">{esc(r["tech"])}<br>'
-        f'{count(r["count"],"commit")}<br><sub>{stats}</sub></td>', span)
+        f'<a href="{history}">{count(r["count"],"commit")}</a><br>'
+        f'<sub>{stars} · {forks}</sub></td>', span)
 
 latest = sorted(releases, reverse=True)[:5]
 for i,(date,title,tag,pre,url) in enumerate(latest):
     day = datetime.fromisoformat(date[:10]).strftime("%d %b %Y")
     status = " · pre-release" if pre else ""
+    release_list = url.split("/releases/", 1)[0] + "/releases"
     row("Latest releases" if not i else "",
-        f'<td>{esc(title)} &nbsp; <a href="{esc(url)}">{esc(tag)}</a>{status}</td>'
+        f'<td><a href="{esc(release_list)}">{esc(title)}</a> &nbsp; <a href="{esc(url)}">{esc(tag)}</a>{status}</td>'
         f'<td align="right">{day}</td>',len(latest))
 
 
