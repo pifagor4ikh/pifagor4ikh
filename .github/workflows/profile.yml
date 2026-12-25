@@ -1,0 +1,31 @@
+name: Refresh profile
+on:
+  schedule:
+    - cron: '17 */3 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['build.py', '.github/workflows/profile.yml']
+permissions:
+  contents: write
+concurrency:
+  group: profile
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Read public repositories and render the profile
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 build.py
+      - name: Publish changes
+        run: |
+          git add README.md assets
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Refresh public project stats"
+          git push
